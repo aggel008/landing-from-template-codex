@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dispetcher — AI-администратор вместо вас</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #EDEBE7;
+      --dark:    #141414;
+      --orange:  #D14B1E;
+      --text:    #111111;
+      --muted:   #6B6B6B;
+      --border:  #D4D0CA;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(#C2BDB5 1px, transparent 1px);
+      background-size: 16px 16px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* ── SECTION POSITIONING ── */
+    .section-solution, .section-how, .section-pricing { position: relative; }
+    .section-solution > .container,
+    .section-how > .container,
+    .section-pricing > .container { position: relative; z-index: 1; }
+
+    /* ── UTILS ── */
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+    .bebas { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.02em; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: transparent;
+      padding: 14px 32px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      position: relative;
+      background: var(--dark);
+      border-radius: 14px;
+      box-shadow: 0 2px 24px rgba(0,0,0,0.12);
+      height: 56px; max-width: 1120px; margin: 0 auto; padding: 0 24px;
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px; letter-spacing: 0.08em;
+      color: #fff; text-decoration: none;
+    }
+    .nav-right {
+      display: flex; align-items: center; justify-content: flex-end;
+    }
+    .nav-links {
+      position: absolute; left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex; align-items: center; gap: 4px;
+    }
+    .nav-link {
+      font-size: 13px; font-weight: 500;
+      color: rgba(255,255,255,0.82); text-decoration: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-link:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .nav-cta {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--orange); color: #fff;
+      font-size: 13px; font-weight: 500; letter-spacing: 0.03em;
+      padding: 8px 18px; text-decoration: none;
+      border-radius: 8px;
+      transition: opacity 0.15s;
+    }
+    .nav-cta:hover { opacity: 0.85; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 140px 0 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero-content { position: relative; z-index: 1; }
+    .hero-label {
+      font-size: 12px; font-weight: 500; letter-spacing: 0.14em;
+      color: var(--muted); text-transform: uppercase; margin-bottom: 28px;
+    }
+    @keyframes shimmer {
+      0%   { transform: translateX(-100%); }
+      50%  { transform: translateX(500%); }
+      100% { transform: translateX(500%); }
+    }
+
+    .hero-h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(52px, 8vw, 96px);
+      line-height: 0.95;
+      letter-spacing: 0.01em;
+      margin-bottom: 36px;
+      position: relative; overflow: hidden;
+    }
+    .hero-h1 .accent { color: var(--orange); }
+
+    .hero-h1::after, .solution-h2::after {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 28%; height: 100%;
+      background: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(255,255,255,0.35) 50%,
+        transparent 100%
+      );
+      animation: shimmer 3s linear 1.5s infinite;
+      pointer-events: none;
+    }
+    .hero-bottom {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 48px;
+      align-items: end; border-top: 1px solid var(--border); padding-top: 32px;
+    }
+    .hero-sub {
+      font-size: 17px; color: var(--muted); line-height: 1.65; max-width: 380px;
+    }
+    .hero-actions { display: flex; flex-direction: column; gap: 16px; align-items: flex-end; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--dark); color: #fff;
+      font-size: 14px; font-weight: 500; letter-spacing: 0.04em;
+      padding: 14px 28px; text-decoration: none;
+      border-radius: 8px;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--orange); }
+    .btn-text {
+      font-size: 13px; color: var(--muted); letter-spacing: 0.04em;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      border-bottom: 1px solid var(--border); padding-bottom: 2px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .btn-text:hover { color: var(--orange); border-color: var(--orange); }
+
+    /* ── PAIN ── */
+    .section-pain {
+      background: var(--dark); color: #fff;
+      padding: 96px 0;
+    }
+    .section-label {
+      font-size: 11px; font-weight: 500; letter-spacing: 0.16em;
+      text-transform: uppercase; margin-bottom: 56px;
+      color: var(--muted);
+    }
+    .section-label.light { color: rgba(255,255,255,0.35); }
+    .pain-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 0; border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .pain-item {
+      padding: 40px 36px 40px 0;
+      border-right: 1px solid rgba(255,255,255,0.1);
+    }
+    .pain-item:last-child { border-right: none; padding-right: 0; padding-left: 36px; }
+    .pain-item:nth-child(2) { padding-left: 36px; }
+    .pain-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 13px; letter-spacing: 0.1em;
+      color: var(--orange); margin-bottom: 20px;
+    }
+    .pain-text {
+      font-size: 15px; line-height: 1.65;
+      color: rgba(255,255,255,0.72);
+    }
+    .pain-item {
+      transition: background 0.2s;
+    }
+    .pain-item:hover { background: rgba(255,255,255,0.03); }
+    .pain-item:hover .pain-num { color: #fff; transition: color 0.2s; }
+    .pain-stat {
+      margin-top: 64px; padding-top: 40px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: baseline; gap: 24px;
+    }
+    .pain-stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 64px; color: var(--orange); line-height: 1;
+      flex-shrink: 0;
+    }
+    .pain-stat-text {
+      font-size: 15px; color: rgba(255,255,255,0.55); max-width: 480px;
+    }
+
+    /* ── SOLUTION ── */
+    .section-solution { padding: 96px 0; }
+    .solution-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    }
+    .solution-h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(36px, 5vw, 58px);
+      line-height: 1; letter-spacing: 0.01em; margin-bottom: 28px;
+      position: relative; overflow: hidden;
+    }
+    .solution-h2 .accent { color: var(--orange); }
+    .solution-body { font-size: 16px; color: var(--muted); line-height: 1.7; }
+    .solution-body p + p { margin-top: 16px; }
+    .solution-cta { margin-top: 40px; }
+
+    /* ── HOW ── */
+    .section-how { padding: 96px 0; border-top: 1px solid var(--border); }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 56px; border-top: 1px solid var(--border); }
+    .step {
+      padding: 40px 32px 40px 0;
+      border-right: 1px solid var(--border);
+    }
+    .step:last-child { border-right: none; padding-right: 0; padding-left: 32px; }
+    .step:nth-child(2) { padding-left: 32px; }
+    .step-num {
+      font-family: 'Bebas Neue', sans-serif; font-size: 13px;
+      letter-spacing: 0.1em; color: var(--orange); margin-bottom: 20px;
+    }
+    .step-title {
+      font-size: 18px; font-weight: 600;
+      margin-bottom: 12px; color: var(--text);
+    }
+    .step-body { font-size: 14px; color: var(--muted); line-height: 1.65; }
+    .step { opacity: 0; transform: translateY(16px); transition: opacity 0.5s ease, transform 0.5s ease; }
+    .step.visible { opacity: 1; transform: translateY(0); }
+    .step:nth-child(2) { transition-delay: 0.1s; }
+    .step:nth-child(3) { transition-delay: 0.2s; }
+
+    /* ── DEMO ── */
+    .section-demo { padding: 96px 0; background: var(--dark); color: #fff; }
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 56px; }
+    .demo-card {
+      background: #1E1E1E;
+      padding: 48px 40px;
+      border-radius: 16px;
+    }
+    .demo-tag {
+      font-size: 11px; font-weight: 500; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--orange); margin-bottom: 20px;
+    }
+    .demo-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px; letter-spacing: 0.02em; margin-bottom: 16px;
+    }
+    .demo-body {
+      font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.65; margin-bottom: 32px;
+    }
+    .btn-demo {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: #fff; font-size: 13px; font-weight: 500;
+      letter-spacing: 0.04em; text-decoration: none;
+      border-bottom: 1px solid rgba(255,255,255,0.25); padding-bottom: 2px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .btn-demo:hover { color: var(--orange); border-color: var(--orange); }
+    .demo-card {
+      transition: background 0.2s, transform 0.2s;
+    }
+    .demo-card:hover { background: #252525; transform: translateY(-3px); }
+
+    /* ── PRICING ── */
+    .section-pricing { padding: 96px 0; border-top: 1px solid var(--border); }
+    .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 56px; align-items: start; }
+    .pricing-anchor { font-size: 15px; color: var(--muted); line-height: 1.6; }
+    .pricing-anchor s { color: var(--border); }
+    .pricing-main { }
+    .pricing-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 72px; line-height: 1; letter-spacing: 0.01em;
+      margin-bottom: 8px;
+    }
+    .pricing-period { font-size: 14px; color: var(--muted); margin-bottom: 36px; }
+    .pricing-list { list-style: none; border-top: 1px solid var(--border); }
+    .pricing-list li {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 0; border-bottom: 1px solid var(--border);
+      font-size: 14px; color: var(--text);
+    }
+    .pricing-list li::before {
+      content: '';
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--orange); flex-shrink: 0;
+    }
+    .pricing-guarantee {
+      margin-top: 28px; font-size: 13px; color: var(--muted);
+      padding-left: 18px; border-left: 2px solid var(--orange);
+    }
+    .pricing-cta { margin-top: 36px; }
+
+    /* ── FOUNDERS ── */
+    .section-founders { padding: 96px 0; background: var(--dark); color: #fff; }
+    .founders-h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(32px, 4vw, 52px); line-height: 1; letter-spacing: 0.01em;
+      margin-bottom: 56px;
+    }
+    .founders-h2 .accent { color: var(--orange); }
+    .founders-cards {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    }
+    .founder-card {
+      background: #181818;
+      padding: 40px;
+      border-radius: 16px;
+      transition: background 0.2s;
+    }
+    .founder-card:hover { background: #1F1F1F; }
+    .founder-header {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 24px;
+    }
+    .founder-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--orange);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px; color: #fff; flex-shrink: 0;
+    }
+    .founder-meta { display: flex; flex-direction: column; gap: 2px; }
+    .founder-name {
+      font-size: 15px; font-weight: 600; color: #fff;
+    }
+    .founder-role {
+      font-size: 12px; color: rgba(255,255,255,0.35); letter-spacing: 0.04em;
+    }
+    .founder-bubble {
+      background: #252525;
+      border-radius: 4px 16px 16px 16px;
+      padding: 16px 20px;
+      font-size: 14px; line-height: 1.65;
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 28px;
+    }
+    .btn-founder {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--orange); font-size: 13px; font-weight: 500;
+      text-decoration: none; letter-spacing: 0.02em;
+      transition: opacity 0.15s;
+    }
+    .btn-founder:hover { opacity: 0.75; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark); color: rgba(255,255,255,0.35);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 32px 0;
+    }
+    .footer-inner {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer-legal {
+      display: flex; align-items: center; gap: 24px;
+    }
+    .footer-legal-link {
+      font-size: 12px; letter-spacing: 0.04em;
+      color: rgba(255,255,255,0.25); text-decoration: none;
+      transition: color 0.15s;
+    }
+    .footer-legal-link:hover { color: rgba(255,255,255,0.55); }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px; letter-spacing: 0.08em; color: rgba(255,255,255,0.3);
+      text-decoration: none;
+    }
+    .footer-copy { font-size: 12px; letter-spacing: 0.06em; }
+
+    /* ── DIALOGS ── */
+    .section-dialogs { background: var(--dark); color: #fff; padding: 96px 0; }
+    .dialogs-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    }
+    .dialogs-h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(36px, 5vw, 58px); line-height: 1;
+      letter-spacing: 0.01em; margin: 20px 0 16px;
+    }
+    .dialogs-h2 .accent { color: var(--orange); }
+    .dialogs-desc { font-size: 15px; color: rgba(255,255,255,0.35); line-height: 1.65; margin-bottom: 36px; }
+    .dialogs-nav { display: flex; gap: 8px; }
+    .dialogs-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: rgba(255,255,255,0.2); border: none; cursor: pointer;
+      transition: all 0.3s; padding: 0;
+    }
+    .dialogs-dot.active { width: 28px; border-radius: 4px; background: var(--orange); }
+
+    /* Phone mockup */
+    .tg-phone {
+      background: #17212B;
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 32px 64px rgba(0,0,0,0.4);
+      max-width: 360px; margin: 0 auto;
+    }
+    .tg-header {
+      background: #232E3C; padding: 14px 16px;
+      display: flex; align-items: center; gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .tg-avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, #9B6EA8 0%, #C4614A 100%);
+      display: flex; align-items: center;
+      justify-content: center; font-weight: 700; font-size: 15px; flex-shrink: 0;
+      color: #fff; letter-spacing: 0;
+    }
+    .tg-info { display: flex; flex-direction: column; }
+    .tg-name { font-size: 14px; font-weight: 600; color: #fff; }
+    .tg-status { font-size: 11px; color: #4CAF50; }
+    .tg-messages {
+      padding: 16px; height: 320px; overflow-y: hidden;
+      display: flex; flex-direction: column; gap: 6px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Message bubbles */
+    .tg-msg {
+      max-width: 78%; padding: 8px 12px; border-radius: 12px;
+      font-size: 13px; line-height: 1.5; position: relative;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .tg-msg.shown { opacity: 1; transform: translateY(0); }
+    .tg-msg.client {
+      background: #2B5278; color: #fff;
+      align-self: flex-end; border-bottom-right-radius: 4px;
+    }
+    .tg-msg.bot {
+      background: #232E3C; color: rgba(255,255,255,0.88);
+      align-self: flex-start; border-bottom-left-radius: 4px;
+    }
+    .tg-msg .tg-time {
+      font-size: 10px; color: rgba(255,255,255,0.4);
+      display: block; text-align: right; margin-top: 4px;
+    }
+    .tg-typing {
+      align-self: flex-start; background: #232E3C;
+      padding: 10px 14px; border-radius: 12px; border-bottom-left-radius: 4px;
+      display: flex; gap: 4px; align-items: center;
+      opacity: 0; transition: opacity 0.2s;
+    }
+    .tg-typing.shown { opacity: 1; }
+    .tg-typing span {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      animation: typingDot 1.2s infinite;
+    }
+    .tg-typing span:nth-child(2) { animation-delay: 0.2s; }
+    .tg-typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingDot {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .container { padding: 0 20px; }
+      .nav-inner { padding: 0 20px; }
+      .nav-links { display: none; }
+      .hero { padding: 100px 0 60px; }
+      .hero-bottom { grid-template-columns: 1fr; gap: 32px; }
+      .hero-actions { align-items: flex-start; }
+      .pain-grid { grid-template-columns: 1fr; border-top: none; }
+      .pain-item { border-right: none; border-top: 1px solid rgba(255,255,255,0.1); padding: 32px 0; }
+      .pain-item:last-child { padding-left: 0; }
+      .pain-item:nth-child(2) { padding-left: 0; }
+      .solution-grid { grid-template-columns: 1fr; gap: 40px; }
+      .steps { grid-template-columns: 1fr; }
+      .step { border-right: none; border-top: 1px solid var(--border); padding: 32px 0; }
+      .step:last-child { padding-left: 0; }
+      .step:nth-child(2) { padding-left: 0; }
+      .dialogs-grid { grid-template-columns: 1fr; }
+      .demo-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; gap: 40px; }
+      .founders-intro { grid-template-columns: 1fr; gap: 32px; }
+      .founders-grid { grid-template-columns: 1fr; }
+      .pain-stat { flex-direction: column; gap: 12px; }
+      .pain-stat-num { font-size: 48px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">DISPETCHER</a>
+    <div class="nav-links">
+      <a href="#how" class="nav-link">Как работает</a>
+      <a href="#pricing" class="nav-link">Стоимость</a>
+      <a href="#founders" class="nav-link">О нас</a>
+    </div>
+    <div class="nav-right">
+      <a href="https://t.me/dispetcher_aibot" target="_blank" rel="noopener" class="nav-cta">
+        Написать нам →
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container hero-content">
+    <p class="hero-label">AI-администратор для вашего бизнеса</p>
+    <h1 class="hero-h1">
+      Администратор —<br>
+      <span class="accent">раз и навсегда</span>
+    </h1>
+    <div class="hero-bottom">
+      <p class="hero-sub">
+        Dispetcher заменяет администратора: отвечает клиентам, записывает, уточняет детали. 20 000 ₽ — один раз, вместо 35 000 ₽ каждый месяц
+      </p>
+      <div class="hero-actions">
+        <a href="https://t.me/dispetcher_aibot" target="_blank" rel="noopener" class="btn-primary">
+          Написать нам →
+        </a>
+        <a href="#demo" class="btn-text">
+          Посмотреть как работает ↓
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAIN -->
+<section class="section-pain">
+  <div class="container">
+    <p class="section-label light">Три причины поставить бота</p>
+    <div class="pain-grid">
+      <div class="pain-item">
+        <p class="pain-num">01</p>
+        <p class="pain-text">Администратор — это 35 000 ₽ в месяц, налоги, больничные, отпуска и человек которого нужно постоянно контролировать. Бот стоит один раз и не просит повышения</p>
+      </div>
+      <div class="pain-item">
+        <p class="pain-num">02</p>
+        <p class="pain-text">Если вы сами отвечаете на сообщения между клиентами — вы работаете за двоих. Dispetcher забирает эту работу, и вы наконец занимаетесь только своим делом</p>
+      </div>
+      <div class="pain-item">
+        <p class="pain-num">03</p>
+        <p class="pain-text">Клиент видит разницу: один бизнес отвечает мгновенно в любой мессенджер, другой — когда успеет. Современный сервис — это конкурентное преимущество</p>
+      </div>
+    </div>
+    <div class="pain-stat">
+      <span class="pain-stat-num">20к</span>
+      <p class="pain-stat-text">разово — столько стоит внедрение. Администратор за те же деньги работает меньше месяца. Бот — без ограничений по времени</p>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section class="section-solution">
+  <div class="container">
+    <div class="solution-grid">
+      <div>
+        <h2 class="solution-h2">
+          Вы работаете.<br>
+          <span class="accent">Бот записывает</span>
+        </h2>
+        <a href="https://t.me/dispetcher_aibot" target="_blank" rel="noopener" class="btn-primary solution-cta">
+          Узнать подробнее →
+        </a>
+      </div>
+      <div class="solution-body">
+        <p>Клиент пишет в любой мессенджер — бот отвечает, уточняет детали и записывает. Без кнопок, без меню, понимает живую речь</p>
+        <p>Вы получаете готовую запись. Не пропущенное сообщение, не задачу «перезвонить» — а клиента, который уже ждёт</p>
+        <p>Настраиваем под ваши услуги, расписание и стиль общения. Клиент не замечает что говорит с ботом</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section-how" id="how">
+  <div class="container">
+    <p class="section-label">Как это работает</p>
+    <div class="steps">
+      <div class="step">
+        <p class="step-num">01</p>
+        <h3 class="step-title">Рассказываете про бизнес</h3>
+        <p class="step-body">Услуги, расписание, как общаетесь с клиентами. Один разговор — 1–2 часа вашего времени</p>
+      </div>
+      <div class="step">
+        <p class="step-num">02</p>
+        <h3 class="step-title">Мы настраиваем за 5–7 дней</h3>
+        <p class="step-body">Всё техническое берём на себя. Вам не нужно ничего устанавливать или программировать</p>
+      </div>
+      <div class="step">
+        <p class="step-num">03</p>
+        <h3 class="step-title">Бот появляется в вашем Telegram</h3>
+        <p class="step-body">Клиенты пишут — бот записывает. Вы видите записи как обычно. Без новых программ</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DIALOGS -->
+<section class="section-dialogs">
+  <div class="container">
+    <div class="dialogs-grid">
+
+      <!-- Left: heading + nav -->
+      <div class="dialogs-left">
+        <p class="section-label light">Реальные диалоги</p>
+        <h2 class="dialogs-h2">
+          Бот понимает<br>
+          <span class="accent">живую речь</span>
+        </h2>
+        <p class="dialogs-desc">Клиенты не пишут по шаблону. Они пишут как привыкли — и бот справляется</p>
+        <div class="dialogs-nav" id="dialogsNav"></div>
+      </div>
+
+      <!-- Right: phone mockup -->
+      <div class="dialogs-right">
+        <div class="tg-phone">
+          <div class="tg-header">
+            <div class="tg-avatar">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Crown -->
+                <path d="M2 11L2 5.5L6.5 8L12 1.5L17.5 8L22 5.5L22 11Z" fill="white"/>
+                <rect x="2" y="11" width="20" height="2.2" rx="0.4" fill="white"/>
+                <!-- Scissors -->
+                <circle cx="7.5" cy="20" r="2.4" stroke="white" stroke-width="1.4" fill="none"/>
+                <circle cx="16.5" cy="20" r="2.4" stroke="white" stroke-width="1.4" fill="none"/>
+                <line x1="9.4" y1="18.6" x2="15.5" y2="14.5" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+                <line x1="9.4" y1="21.4" x2="15.5" y2="23.5" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="tg-info">
+              <span class="tg-name">Салон красоты Lumière</span>
+              <span class="tg-status">онлайн</span>
+            </div>
+          </div>
+          <div class="tg-messages" id="tgMessages"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section class="section-demo" id="demo">
+  <div class="container">
+    <p class="section-label light">Посмотрите как это работает</p>
+    <div class="demo-grid">
+      <div class="demo-card">
+        <p class="demo-tag">Демо продукта</p>
+        <h3 class="demo-title">Бот для записи в салон красоты</h3>
+        <p class="demo-body">Живой пример того, что получает ваш клиент после внедрения. Напишите боту как обычный посетитель — запишитесь на услугу, узнайте цены, выберите время</p>
+        <a href="https://t.me/BeautyProDemo_bot" target="_blank" rel="noopener" class="btn-demo">
+          Открыть демо →
+        </a>
+      </div>
+      <div class="demo-card">
+        <p class="demo-tag">Напишите нам</p>
+        <h3 class="demo-title">Обсудить внедрение для вашего бизнеса</h3>
+        <p class="demo-body">Расскажите о вашем бизнесе — ответим на вопросы, посчитаем стоимость, объясним как это будет работать именно у вас</p>
+        <a href="https://t.me/dispetcher_aibot" target="_blank" rel="noopener" class="btn-demo">
+          Написать нам →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section-pricing" id="pricing">
+  <div class="container">
+    <p class="section-label">Стоимость</p>
+    <div class="pricing-grid">
+      <div class="pricing-anchor">
+        <p>Один администратор — от 35 000 ₽ в месяц. Плюс больничные, выходные, человеческий фактор</p>
+        <p style="margin-top: 16px;">Dispetcher — разовая настройка. Работает без зарплаты, без выходных, без замен</p>
+      </div>
+      <div class="pricing-main">
+        <div class="pricing-price">20 000 ₽</div>
+        <p class="pricing-period">разово — настройка и запуск</p>
+        <ul class="pricing-list">
+          <li>Настройка под ваши услуги и расписание</li>
+          <li>Telegram-бот под ваш бренд</li>
+          <li>Обучение — 1 час вашего времени</li>
+          <li>Поддержка первые 30 дней</li>
+        </ul>
+        <p class="pricing-guarantee">Если до запуска поймём что не подходит — вернём деньги</p>
+        <div class="pricing-cta">
+          <a href="https://t.me/dispetcher_aibot" target="_blank" rel="noopener" class="btn-primary">
+            Обсудить проект →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOUNDERS -->
+<section class="section-founders" id="founders">
+  <div class="container">
+    <p class="section-label light">О нас</p>
+    <h2 class="founders-h2">
+      Пишите нам —<br>
+      <span class="accent">ответим сами</span>
+    </h2>
+    <div class="founders-cards">
+      <div class="founder-card">
+        <div class="founder-header">
+          <div class="founder-avatar">А</div>
+          <div class="founder-meta">
+            <span class="founder-name">Артур</span>
+            <span class="founder-role">Co-founder</span>
+          </div>
+        </div>
+        <div class="founder-bubble">
+          Отвечаю за техническую часть — настраиваю бота под ваши услуги, интегрирую с расписанием и слежу за стабильностью. Если что-то идёт не так — узнаю первым и разбираюсь сам
+        </div>
+        <a href="https://t.me/by_arto" target="_blank" rel="noopener" class="btn-founder">
+          Написать в Telegram →
+        </a>
+      </div>
+      <div class="founder-card">
+        <div class="founder-header">
+          <div class="founder-avatar">В</div>
+          <div class="founder-meta">
+            <span class="founder-name">Влад</span>
+            <span class="founder-role">Co-founder</span>
+          </div>
+        </div>
+        <div class="founder-bubble">
+          Погружаюсь в ваш бизнес, прописываю логику диалогов и остаюсь на связи после запуска. Вопросы решаем напрямую — без заявок, очередей и посредников
+        </div>
+        <a href="https://t.me/aggel008" target="_blank" rel="noopener" class="btn-founder">
+          Написать в Telegram →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container footer-inner">
+    <a href="/" class="footer-logo">DISPETCHER</a>
+    <span class="footer-copy">© 2025 dispetcher.tech — Все права защищены</span>
+    <div class="footer-legal">
+      <a href="/privacy.html" class="footer-legal-link">Политика конфиденциальности</a>
+    </div>
+  </div>
+</footer>
+
+
+
+<script>
+  // ── ANIMATED DIALOGS ──
+  const conversations = [
+    {
+      messages: [
+        { from: 'client', text: 'Привет! Я записана на маникюр в среду в 14:00, хотела бы перенести — можно на пятницу?' },
+        { from: 'bot',    text: 'Привет! Конечно, сейчас посмотрю. На пятницу есть время в 11:00 и в 16:30. Что удобнее?' },
+        { from: 'client', text: '16:30 отлично подойдёт' },
+        { from: 'bot',    text: 'Готово! Перенесла вас на пятницу в 16:30. Напомню за день до визита 🙌' },
+      ]
+    },
+    {
+      messages: [
+        { from: 'client', text: 'Хочу покраситься, но не знаю точно что. Что-то типа балаяжа или мелирования, вы делаете?' },
+        { from: 'bot',    text: 'Да, оба варианта делаем! Чтобы подобрать точнее — какая у вас сейчас длина волос?' },
+        { from: 'client', text: 'Средние, до плеч примерно' },
+        { from: 'bot',    text: 'Балаяж от 4 500 ₽, мелирование от 3 200 ₽. Могу записать на бесплатную консультацию к мастеру — она поможет выбрать. Запишем?' },
+        { from: 'client', text: 'Да давайте!' },
+        { from: 'bot',    text: 'Ближайшее время — вторник 11:00 или четверг 15:00. Когда удобно?' },
+      ]
+    },
+    {
+      messages: [
+        { from: 'client', text: 'Добрый день, хочу записать дочку на стрижку, ей 8 лет. Вы детей стрижёте?' },
+        { from: 'bot',    text: 'Добрый день! Да, детские стрижки делаем, от 800 ₽. Есть запись в субботу в 10:00 или в 12:00. Когда удобно?' },
+        { from: 'client', text: 'В 10 утра в субботу, пожалуйста' },
+        { from: 'bot',    text: 'Записала! Можете подсказать имя девочки — чтобы внести в запись?' },
+        { from: 'client', text: 'Маша' },
+        { from: 'bot',    text: 'Маша записана в субботу в 10:00 ✓ Если что-то изменится — пишите сюда, перенесём без проблем' },
+      ]
+    },
+  ];
+
+  const messagesEl = document.getElementById('tgMessages');
+  const navEl = document.getElementById('dialogsNav');
+  let currentConv = 0;
+  let convTimer = null;
+  let msgTimeout = [];
+
+  // Build nav dots
+  conversations.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'dialogs-dot' + (i === 0 ? ' active' : '');
+    dot.addEventListener('click', () => showConversation(i));
+    navEl.appendChild(dot);
+  });
+
+  function clearTimers() {
+    msgTimeout.forEach(t => clearTimeout(t));
+    msgTimeout = [];
+    if (convTimer) clearInterval(convTimer);
+  }
+
+  function now() {
+    const d = new Date();
+    return d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0');
+  }
+
+  function showConversation(idx) {
+    clearTimers();
+    currentConv = idx;
+    messagesEl.innerHTML = '';
+
+    // Update dots
+    navEl.querySelectorAll('.dialogs-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === idx);
+    });
+
+    const msgs = conversations[idx].messages;
+    let delay = 800;
+
+    msgs.forEach((msg, i) => {
+      // Typing indicator before bot message
+      if (msg.from === 'bot') {
+        const typingDelay = delay;
+        msgTimeout.push(setTimeout(() => {
+          const typing = document.createElement('div');
+          typing.className = 'tg-typing';
+          typing.innerHTML = '<span></span><span></span><span></span>';
+          messagesEl.appendChild(typing);
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+          setTimeout(() => typing.classList.add('shown'), 30);
+          msgTimeout.push(setTimeout(() => typing.remove(), 1600));
+        }, typingDelay));
+        delay += 1700;
+      }
+
+      const msgDelay = delay;
+      msgTimeout.push(setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'tg-msg ' + msg.from;
+        el.innerHTML = msg.text + '<span class="tg-time">' + now() + '</span>';
+        messagesEl.appendChild(el);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        setTimeout(() => el.classList.add('shown'), 30);
+      }, msgDelay));
+
+      delay += msg.from === 'client' ? 1600 : 1200;
+    });
+
+    // Auto-advance after full conversation + pause
+    const totalDuration = delay + 5000;
+    convTimer = setTimeout(() => {
+      showConversation((idx + 1) % conversations.length);
+    }, totalDuration);
+  }
+
+  // Start on scroll into view
+  const dialogSection = document.querySelector('.section-dialogs');
+  let dialogStarted = false;
+  const dialogObs = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting && !dialogStarted) {
+      dialogStarted = true;
+      showConversation(0);
+    }
+  }, { threshold: 0.3 });
+  dialogObs.observe(dialogSection);
+
+
+  // Step numbers highlight on scroll into view
+  const steps = document.querySelectorAll('.step');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.3 });
+  steps.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

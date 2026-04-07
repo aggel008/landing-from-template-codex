@@ -1,0 +1,4 @@
+interface:
+  display_name: "Landing From Template"
+  short_description: "Adapt a proven landing into a refined variant"
+  default_prompt: "Use $landing-from-template-codex to continue this landing draft or create a similar variant from the current HTML."
